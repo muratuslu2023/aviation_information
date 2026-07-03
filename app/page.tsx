@@ -82,8 +82,13 @@ export default function Home() {
       {isLoading && <p className="text-white mt-8">Searching...</p>}
       
       {!isLoading && !isForm && (
-        <div className="mt-8 w-full max-w-2xl">
+        <div className="mt-8 w-full max-w-2xl max-h-[60vh] overflow-y-auto space-y-4">
           <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
+          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
+          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
+          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
+          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
+
         </div>
       )}
         
