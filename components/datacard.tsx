@@ -1,12 +1,8 @@
+import { FlightData } from "@/app/actions";
+import BackButton from "./backbtn";
+
 interface DataCardProps {
-  data: {
-    flightNumber: string;
-    status: string;
-    departure: string;
-    arrival: string;
-    scheduledDeparture: string;
-    actualDeparture: string;
-  },
+  data: FlightData,
   setForm: Function,
   setData: Function
 }
@@ -21,17 +17,9 @@ export default function DataCard({ data, setForm, setData }: DataCardProps) {
           <p className="text-4xl font-bold">{data.flightNumber}</p>
         </div>
         <div className="px-4 py-1.5 rounded-full bg-green-500/20 border border-green-500/50 text-green-300 text-sm font-semibold">
-          {data.status.toUpperCase()}
+          {data.status}
         </div>
-        <button
-            onClick={() => {
-                setForm(true);
-                setData(null);
-            }}
-            className="mb-6 flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer" >
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-        </svg>Back to Search</button>
+        <BackButton setForm={setForm} setData={setData}/>
       </div>
 
       {/* Main Grid: Departure & Arrival */}
