@@ -40,10 +40,22 @@ export default function DataCard({ data, setForm, setData }: DataCardProps) {
     });
   };
 
-  const isToday = (flightDate: string) => {
-    const today = new Date().toISOString().split('T')[0];
-    return flightDate === today;
+  const formatDate = (date : string) => {
+    const words : string[] = date.split("-");
+
+    const year = words[0];
+    const month = words[1];
+    const day = words[2];
+
+    return {
+      year: year,
+      month: month,
+      day: day
+    }
+
   };
+
+  const formattedDate = formatDate(data.flightDate);
 
   return (
     <div className="w-full bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl text-white">
@@ -52,11 +64,12 @@ export default function DataCard({ data, setForm, setData }: DataCardProps) {
         <div>
           <h2 className="text-sm font-medium text-blue-300 uppercase tracking-widest">Flight</h2>
           <p className="text-4xl font-bold">{data.flightNumber}</p>
+          <p className="text-l font-light">{formattedDate.day}/{formattedDate.month}/{formattedDate.year}</p>
         </div>
         <div className={`px-4 py-1.5 rounded-full border text-sm font-semibold ${getStatusStyles(data.status)}`}>
           {data.status}
         </div>
-        <BackButton setForm={setForm} setData={setData}/>
+        
       </div>
 
       {/* Main Grid: Departure & Arrival */}

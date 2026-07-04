@@ -18,7 +18,8 @@ export interface FlightData{
     scheduledDeparture: string,
     actualDeparture: string,
     scheduledArrival: string,
-    actualArrival: string
+    actualArrival: string,
+    flightDate: string
 };
 
 function extractAirlineCode(flightCode : string) : string{
@@ -51,7 +52,7 @@ function extractFlightNumber(flightCode : string) : string{
 
 
 
-export async function searchFlight(formData: FormData, isFlight: boolean) : Promise<FlightData>{
+export async function searchFlight(formData: FormData, isFlight: boolean) : Promise<FlightData[]>{
     const searchCode = formData.get("flightQuery") as string;
     const APIKey = process.env.API_KEY;
     
@@ -64,16 +65,20 @@ export async function searchFlight(formData: FormData, isFlight: boolean) : Prom
         const response = await fetch(url);
         const result = await response.json();
 
-        return {
+        return result.data.map((flight : any) => ({
             flightNumber: airlineCode + flightNumber,
-            status: statusLabels[result.data[0].flight_status],
-            departure: result.data[0].departure.airport,
-            arrival: result.data[0].arrival.airport,
-            scheduledDeparture: result.data[0].departure.scheduled,
-            actualDeparture: result.data[0].departure.actual,
-            scheduledArrival: result.data[0].arrival.scheduled,
-            actualArrival: result.data[0].arrival.actual
-        };
+            status: statusLabels[flight.flight_status],
+            departure: flight.departure.airport,
+            arrival: flight.arrival.airport,
+            scheduledDeparture: flight.departure.scheduled,
+            actualDeparture: flight.departure.actual,
+            scheduledArrival: flight.arrival.scheduled,
+            actualArrival: flight.arrival.actual,
+            flightDate: flight.flight_date
+        }));
+        
+        
+        
 
 
     }else{

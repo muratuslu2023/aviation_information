@@ -7,12 +7,13 @@ import { searchFlight } from "./actions";
 import DataCard from "@/components/datacard";
 import ErrorCard from "@/components/error";
 import ToggleSelector from "@/components/togglebtn";
+import BackButton from "@/components/backbtn";
 
 export default function Home() {
 
   const [isInputEmpty, setInputEmpty] = useState<Boolean>(false);
   const [isLoading, setLoading] = useState<Boolean>(false);
-  const [flightData, setFlightData] = useState<any>(null);
+  const [flightData, setFlightData] = useState<any[]>([]);
   const [isForm, setForm] = useState<Boolean>(true);
   const [isFlightNum, setIsFlightNum] = useState<Boolean>(true);
 
@@ -79,18 +80,61 @@ export default function Home() {
         </form>)}
 
         
+      
+        {!isLoading && !isForm && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    {/* This container acts as the "Material" popup panel */}
+    <div className="w-full max-w-2xl max-h-[85vh] bg-white/10 border border-white/20 backdrop-blur-xl rounded-3xl p-6 shadow-2xl flex flex-col animate-in fade-in zoom-in duration-300">
+      
+      {/* Back button integrated at the top */}
+      <div className="flex items-center mb-6">
+        <BackButton setForm={setForm} setData={setFlightData} />
+      </div>
+
+      {/* Scrollable list area */}
+      <div className="overflow-y-auto space-y-4 pr-2">
+        {flightData?.map((flight, index) => (
+          <DataCard 
+            key={index} 
+            data={flight} 
+            setForm={setForm} 
+            setData={setFlightData}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+
+
       {isLoading && <p className="text-white mt-8">Searching...</p>}
       
-      {!isLoading && !isForm && (
+{/*       {!isLoading && !isForm && (
         <div className="mt-8 w-full max-w-2xl max-h-[60vh] overflow-y-auto space-y-4">
-          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
-          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
-          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
-          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
-          <DataCard data={flightData} setForm={setForm} setData={setFlightData}/>
+          {flightData.map((flight, index) => (
+            <DataCard 
+              key={index} 
+              data={flight} 
+              setForm={setForm} 
+              setData={setFlightData}
+            />
+          ))}
 
         </div>
-      )}
+      )} */}
+
+      {/* {!isForm && (
+    <div className="absolute top-0 w-full z-20 space-y-4">
+      {flightData?.map((flight, index) => (
+        <DataCard key={index} data={flight} setForm={setForm} setData={setFlightData} />
+      ))}
+      
+      
+      <button onClick={() => setForm(true)} className="text-white/70 hover:text-white">
+        ← Return to Search
+      </button>
+    </div>
+  )} */}
         
       </div>
 
