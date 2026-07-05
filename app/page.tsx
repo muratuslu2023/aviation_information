@@ -2,7 +2,7 @@
 
 
 import { Search } from "lucide-react";
-import { ChangeEvent, useState, SubmitEvent } from "react";
+import { ChangeEvent, useState, SubmitEvent, UIEventHandler } from "react";
 import { searchFlight } from "./actions";
 import DataCard from "@/components/datacard";
 import ErrorCard from "@/components/error";
@@ -16,10 +16,31 @@ export default function Home() {
   const [flightData, setFlightData] = useState<any[]>([]);
   const [isForm, setForm] = useState<Boolean>(true);
   const [isFlightNum, setIsFlightNum] = useState<Boolean>(true);
+  const [flightsOffset, setFlightsOffset] = useState<Number>(10);
+  const [isArrival, setArrival] = useState<Boolean>(true);
+  const [lastQuery, setLastQuery] = useState<string>("");
 
   const handleInputChange = (e : ChangeEvent<HTMLInputElement>) => {
     e.target.value = e.target.value.toUpperCase();
   };
+
+  const handleScroll : UIEventHandler<HTMLDivElement>= async (e) => {    
+    const target = e.currentTarget as HTMLDivElement;
+    const { scrollTop, scrollHeight, clientHeight } = target;
+    const bottom = scrollHeight - scrollTop <= clientHeight + 10;
+
+    if (bottom && !isLoading) {
+      const newOffset = Number(flightsOffset) + 10;
+      setFlightsOffset(newOffset);
+      
+      const formData = new FormData();
+      formData.append("flightQuery", lastQuery);
+      
+      const moreData = await searchFlight(formData, isFlightNum.valueOf(), newOffset, isArrival);
+      setFlightData(prev => [...prev, ...moreData]); 
+    }
+  };
+
 
   const handleSubmit = async (e : SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -32,7 +53,7 @@ export default function Home() {
     } else{
       setInputEmpty(false);
       setLoading(true);
-      const result = await searchFlight(formData, isFlightNum.valueOf());
+      const result = await searchFlight(formData, isFlightNum.valueOf(), flightsOffset, isArrival);
       setFlightData(result);
       setLoading(false);
       setForm(false);
@@ -67,7 +88,12 @@ export default function Home() {
 
           </div>
 
-            <ToggleSelector isFlightNumber={isFlightNum} setIsFlightNumber={setIsFlightNum}/>
+            <ToggleSelector isFlightNumber={isFlightNum} setIsFlightNumber={setIsFlightNum} toggle1="Flight Number" toggle2="Airport Code"/>
+
+            {!isFlightNum && (
+              <ToggleSelector isFlightNumber={isArrival} setIsFlightNumber={setArrival} toggle1="Arrival" toggle2="Departure"/>
+            )}
+
           { isInputEmpty && (<ErrorCard/>)}
 
 
@@ -93,7 +119,9 @@ export default function Home() {
 
       {/* Scrollable list area */}
       <div className="overflow-y-auto space-y-4 pr-2">
-        {flightData?.map((flight, index) => (
+        {
+          flightData.length === 0 ? (<ErrorCard/>) :
+        flightData?.map((flight, index) => (
           <DataCard 
             key={index} 
             data={flight} 
@@ -107,35 +135,32 @@ export default function Home() {
 )}
 
 
-      {isLoading && <p className="text-white mt-8">Searching...</p>}
-      
-{/*       {!isLoading && !isForm && (
-        <div className="mt-8 w-full max-w-2xl max-h-[60vh] overflow-y-auto space-y-4">
-          {flightData.map((flight, index) => (
-            <DataCard 
-              key={index} 
-              data={flight} 
-              setForm={setForm} 
-              setData={setFlightData}
-            />
-          ))}
+  {!isLoading && !isForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+          <div className="w-full max-w-2xl max-h-[85vh] bg-white/10 border border-white/20 backdrop-blur-xl rounded-3xl p-6 shadow-2xl flex flex-col animate-in fade-in zoom-in duration-300">
+            <div className="flex items-center mb-6">
+              <BackButton setForm={setForm} setData={setFlightData} />
+            </div>
 
+            <div 
+              onScroll={handleScroll} 
+              className="overflow-y-auto space-y-4 pr-2 flex-1"
+            >
+              {
+              
+                flightData.length === 0 ? (<ErrorCard/>) :
+
+              flightData?.map((flight, index) => (
+                <DataCard key={index} data={flight} setForm={setForm} setData={setFlightData} />
+              ))}
+              {isLoading && <p className="text-center text-white p-4">Yükleniyor...</p>}
+            </div>
+          </div>
         </div>
-      )} */}
+      )}
 
-      {/* {!isForm && (
-    <div className="absolute top-0 w-full z-20 space-y-4">
-      {flightData?.map((flight, index) => (
-        <DataCard key={index} data={flight} setForm={setForm} setData={setFlightData} />
-      ))}
-      
-      
-      <button onClick={() => setForm(true)} className="text-white/70 hover:text-white">
-        ← Return to Search
-      </button>
-    </div>
-  )} */}
-        
+
+      {isLoading && <p className="text-white mt-8">Searching...</p>}        
       </div>
 
 

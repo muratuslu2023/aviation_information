@@ -3,11 +3,13 @@ import { useState } from 'react';
 
 interface ToggleSelectorProps{
     isFlightNumber: Boolean,
-    setIsFlightNumber: Function
+    setIsFlightNumber: Function,
+    toggle1: string,
+    toggle2: string
 };
 
 
-const ToggleSelector = ({isFlightNumber, setIsFlightNumber} : ToggleSelectorProps) => {
+const ToggleSelector = ({isFlightNumber, setIsFlightNumber, toggle1, toggle2} : ToggleSelectorProps) => {
 
   return (
     <div className="flex items-center justify-center p-1 bg-gray-900/50 backdrop-blur-md rounded-full border border-gray-700 w-64 shadow-lg mx-auto mt-4">
@@ -20,7 +22,7 @@ const ToggleSelector = ({isFlightNumber, setIsFlightNumber} : ToggleSelectorProp
             : 'text-gray-400 hover:text-white'
         } cursor-pointer`}
       >
-        Flight Number
+        {toggle1}
       </button>
       <button
         onClick={() => setIsFlightNumber(false)}
@@ -31,7 +33,7 @@ const ToggleSelector = ({isFlightNumber, setIsFlightNumber} : ToggleSelectorProp
             : 'text-gray-400 hover:text-white'
         } cursor-pointer`}
       >
-        Airport Code
+        {toggle2}
       </button>
     </div>
   );
